@@ -1,0 +1,67 @@
+{
+  "name": "@zakkster/lite-profiler-scheduler",
+  "version": "1.0.0",
+  "description": "Profiles @zakkster/lite-scheduler priority lanes through its public surface only -- per-lane task-time distributions (avg/p99/max), counts, and single-task budget overruns. No private-field poking, no monkeypatching. Built on lite-ring-buffer + lite-stats-math.",
+  "type": "module",
+  "main": "./index.js",
+  "module": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "node": "./index.js",
+      "import": "./index.js",
+      "default": "./index.js"
+    }
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "README.md",
+    "CHANGELOG.md",
+    "llms.txt",
+    "LICENSE.txt"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "pack": "npm pack --dry-run",
+    "bundle-check": "npx esbuild index.js --bundle --format=esm --external:@zakkster/* --outfile=test-bundle.js",
+    "prepublishOnly": "npm run test && npm run bundle-check"
+  },
+  "keywords": [
+    "lite-scheduler",
+    "profiler",
+    "scheduler",
+    "priority",
+    "lanes",
+    "frame-budget",
+    "telemetry",
+    "zero-gc",
+    "lite-tools",
+    "performance"
+  ],
+  "dependencies": {
+    "@zakkster/lite-scheduler": "^1.0.0",
+    "@zakkster/lite-ring-buffer": "^1.0.1",
+    "@zakkster/lite-stats-math": "^1.0.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0"
+  },
+  "license": "MIT",
+  "author": "Zahary Shinikchiev <shinikchiev@yahoo.com>",
+  "homepage": "https://github.com/PeshoVurtoleta/lite-profiler-scheduler#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PeshoVurtoleta/lite-profiler-scheduler.git"
+  },
+  "bugs": {
+    "url": "https://github.com/PeshoVurtoleta/lite-profiler-scheduler/issues",
+    "email": "shinikchiev@yahoo.com"
+  },
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/PeshoVurtoleta"
+  },
+  "sideEffects": false
+}

@@ -1,0 +1,85 @@
+# @zakkster/lite-profiler-scheduler
+
+> A profiling facade for @zakkster/lite-scheduler. Measures per-lane task-time
+> distributions (avg/p99/max), task counts, and single-task budget overruns,
+> using the scheduler's PUBLIC surface only -- no private fields, no
+> monkeypatching. Per-lane stats ride on @zakkster/lite-ring-buffer +
+> @zakkster/lite-stats-math.
+
+## How it measures
+
+lite-scheduler exposes schedule(fn, priority), shouldYield(), isBusy(), stats(),
+and destroy() -- but no task-start/end hook and no per-lane timing. The one
+public seam where a task's execution can be timed is the function you hand to
+schedule(). So this profiler WRAPS that function: the wrapper records
+performance.now() before/after and attributes the elapsed time to the task's
+lane (its Priority). Nothing internal is touched.
+
+An OVERRUN is a task whose own duration exceeds budgetMs -- a single task that
+cannot fit in a frame. This is deterministic and attributable to the exact lane.
+The scheduler's shouldYield() is NOT used for overrun attribution: once a flush
+exceeds its budget, shouldYield() stays true across the catch-up flushes, so it
+would flag the entire backlog rather than the task that crossed the deadline.
+
+## API
+
+createSchedulerProfiler(scheduler, options?) -> SchedulerProfiler
+  options: { capacity = 256, budgetMs = 10, lanes = [0,1,2,3,4] }
+  budgetMs SHOULD match the scheduler's configured budget (the scheduler does
+  not expose it). It drives overruns and utilization.
+
+Methods:
+  schedule(fn, priority?)   instrumented enqueue (wraps + forwards)
+  wrap(fn, priority?)       returns a self-timing task; reuse to avoid per-call alloc
+  lane(priority)            -> LaneStats | null
+  snapshot()                -> aggregate across tracked lanes
+  reset()                   clear counters + buffers
+  dispose()                 destroy buffers; schedule() forwards untimed afterwards
+  budgetMs, tracked         accessors
+
+LaneStats: { priority, name, count, totalMs, lastMs, avgMs, p99Ms, maxMs,
+             overruns, utilization }
+  utilization = p99Ms / budgetMs  (worst-ish task as a fraction of a frame)
+
+Snapshot: { budgetMs, totalExecuted, totalOverruns, busiestLane,
+            schedulerExecuted, lanes: LaneStats[] }
+
+Priority lanes (from lite-scheduler): immediate(0), userInput(1), normal(2),
+background(3), idle(4).
+
+## Usage
+
+```js
+import { createScheduler, Priority } from "@zakkster/lite-scheduler";
+import { createSchedulerProfiler } from "@zakkster/lite-profiler-scheduler";
+
+const scheduler = createScheduler({ budgetMs: 8 });
+const profiler  = createSchedulerProfiler(scheduler, { budgetMs: 8 });
+
+// Route scheduling through the profiler instead of the bare scheduler:
+profiler.schedule(() => layoutPass(), Priority.UserInput);
+profiler.schedule(() => prefetch(),   Priority.Background);
+
+// Read telemetry whenever you like (e.g. once per second):
+const snap = profiler.snapshot();
+console.log(`${snap.totalExecuted} tasks, ${snap.totalOverruns} budget busts, busiest: ${snap.busiestLane}`);
+for (const lane of snap.lanes) {
+  console.log(`${lane.name}: p99 ${lane.p99Ms.toFixed(2)}ms (${(lane.utilization * 100).toFixed(0)}% of frame), ${lane.overruns} overruns`);
+}
+
+// Hot, repeatedly-scheduled task -> wrap once, schedule the wrapped fn (zero per-schedule alloc):
+const tick = profiler.wrap(() => stepSimulation(), Priority.Normal);
+scheduler.schedule(tick, Priority.Normal);
+```
+
+## Install
+
+npm install @zakkster/lite-profiler-scheduler @zakkster/lite-scheduler
+
+Dependencies: @zakkster/lite-scheduler, @zakkster/lite-ring-buffer (>=1.0.1),
+@zakkster/lite-stats-math (>=1.0.1). No peer dependencies.
+
+## Conventions
+
+ESM only. sideEffects:false. node:test only. ASCII source. Zero-GC measurement
+path. Copyright (c) Zahary Shinikchiev <shinikchiev@yahoo.com>. MIT.
