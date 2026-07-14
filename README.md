@@ -7,7 +7,6 @@
 [![npm downloads](https://img.shields.io/npm/dm/@zakkster/lite-profiler-scheduler?style=for-the-badge&color=blue)](https://www.npmjs.com/package/@zakkster/lite-profiler-scheduler)
 [![npm total downloads](https://img.shields.io/npm/dt/@zakkster/lite-profiler-scheduler?style=for-the-badge&color=blue)](https://www.npmjs.com/package/@zakkster/lite-profiler-scheduler)
 [![lite-signal peer](https://img.shields.io/badge/peer-lite--signal-blue?style=for-the-badge)](https://github.com/PeshoVurtoleta/lite-signal)
-![TypeScript](https://img.shields.io/badge/TypeScript-Types-informational)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)[![license](https://img.shields.io/badge/license-MIT-blue?style=for-the-badge)](./LICENSE.txt)
 [![types](https://img.shields.io/badge/types-included-blue?style=for-the-badge)](./index.d.ts)
 [![module](https://img.shields.io/badge/module-ESM-f7df1e?style=for-the-badge)](#)
